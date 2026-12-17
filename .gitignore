@@ -1,0 +1,6 @@
+# raw dyno files and full-rate extracts stay local; only processed runs.json is published
+events/*/source/
+events/*/raw/
+dist/
+poc/
+__pycache__/

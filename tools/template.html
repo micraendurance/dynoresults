@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Micra Endurance – dyno results</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 12px; font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1d2330; background: #fff; }
+  .bar { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin: 0 0 10px; }
+  h1 { font-size: 18px; margin: 0 10px 0 0; font-weight: 650; }
+  .grp { display: inline-flex; gap: 4px; }
+  button, select { font: inherit; font-size: 12px; padding: 3px 9px; border: 1px solid #bbc; border-radius: 4px; background: #f6f7fb; color: #1d2330; cursor: pointer; }
+  select { padding: 3px 6px; font-weight: 600; }
+  button.on { background: #1d2330; color: #fff; border-color: #1d2330; }
+  .layout { display: flex; gap: 14px; align-items: flex-start; }
+  .picker { flex: 0 0 270px; max-height: 640px; overflow: auto; border: 1px solid #e1e4ec; border-radius: 6px; padding: 6px; }
+  .charts { flex: 1 1 auto; min-width: 0; position: relative; }
+  .narrow .layout { flex-direction: column; align-items: stretch; }
+  .narrow .picker { flex: none; width: 100%; max-height: 230px; }
+  .team { font-weight: 650; margin: 6px 0 2px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .evh { font-size: 11px; color: #7a8194; margin: 2px 0 0 10px; }
+  .run { display: flex; align-items: center; gap: 6px; padding: 1px 0 1px 10px; cursor: pointer; white-space: nowrap; }
+  .run input { margin: 0; }
+  .sw { display: inline-block; width: 18px; height: 0; border-top: 3px solid; flex: none; }
+  .warn { font-size: 10px; border-radius: 8px; padding: 0 5px; margin-left: auto; background: #fff3cd; color: #8a6100; }
+  .mut { color: #7a8194; }
+  svg { display: block; width: 100%; user-select: none; touch-action: pan-y; }
+  .axis text { font-size: 11px; fill: #5b6275; }
+  .grid line { stroke: #eceef4; }
+  .tip { position: absolute; pointer-events: none; background: rgba(29,35,48,.94); color: #fff; font-size: 11px; padding: 6px 8px; border-radius: 4px; white-space: nowrap; z-index: 5; display: none; }
+  .tip td { padding: 0 4px; }
+  .scroll { overflow-x: auto; }
+  table.t { border-collapse: collapse; width: 100%; font-size: 12px; margin-top: 10px; }
+  table.t th, table.t td { border-bottom: 1px solid #eceef4; padding: 4px 6px; text-align: left; vertical-align: top; }
+  table.t th { background: #f6f7fb; font-weight: 600; }
+  .num { text-align: right !important; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .note { color: #8a6100; }
+  details { border: 1px solid #e1e4ec; border-radius: 6px; margin-top: 14px; padding: 6px 10px; background: #fbfbfd; }
+  summary { cursor: pointer; font-weight: 650; }
+  details p, details li { max-width: 900px; }
+</style>
+</head>
+<body>
+<div id="app"><noscript>This page needs JavaScript to draw the dyno charts.</noscript></div>
+<script type="application/json" id="dyno-data">__DATA__</script>
+<script>
+(function () {
+  "use strict";
+  var DATA = JSON.parse(document.getElementById("dyno-data").textContent);
+  var app = document.getElementById("app");
+  var SVGNS = "http://www.w3.org/2000/svg";
+
+  function h(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    for (var k in attrs || {}) {
+      if (k === "text") n.textContent = attrs[k];
+      else if (k.slice(0, 2) === "on") n.addEventListener(k.slice(2), attrs[k]);
+      else n.setAttribute(k, attrs[k]);
+    }
+    (kids || []).forEach(function (c) { if (c) n.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return n;
+  }
+  function s(tag, attrs) { var n = document.createElementNS(SVGNS, tag); for (var k in attrs || {}) n.setAttribute(k, attrs[k]); return n; }
+  function esc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function fmt(v, d) { return v == null || isNaN(v) ? "–" : Number(v).toFixed(d == null ? 1 : d); }
+  function fdate(iso) { var p = (iso || "").split("-"); return p.length === 3 ? (+p[2]) + "." + (+p[1]) + "." + p[0] : iso; }
+  function niceTicks(lo, hi, n) {
+    var span = hi - lo || 1, step = Math.pow(10, Math.floor(Math.log10(span / n))), err = span / n / step;
+    step *= err >= 7.5 ? 10 : err >= 3.5 ? 5 : err >= 1.5 ? 2 : 1;
+    var out = []; for (var v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) out.push(+v.toFixed(6));
+    return out;
+  }
+
+  // ---- data ----
+  var DASHES = ["", "6 3", "2 3", "8 3 2 3", "1 2"];
+  var events = DATA.events.slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; }); // newest first
+  var evById = {}; events.forEach(function (e, i) { e.age = i; evById[e.id] = e; });
+  var latest = events[0];
+  var multi = events.length > 1;
+  var valid = DATA.runs.filter(function (r) { return r.valid; });
+  var byId = {}; valid.forEach(function (r) { byId[r.id] = r; r._color = DATA.colors[r.team] || "#6c757d"; r._ev = evById[r.ev]; });
+  valid.forEach(function (r) {
+    var same = valid.filter(function (x) { return x.team === r.team && x.ev === r.ev; });
+    r._runDash = DASHES[same.indexOf(r) % DASHES.length];
+  });
+  var allTeams = []; valid.forEach(function (r) { if (allTeams.indexOf(r.team) < 0) allTeams.push(r.team); }); allTeams.sort();
+
+  // ---- state (from URL) ----
+  var q = {}; try { new URLSearchParams(location.search).forEach(function (v, k) { q[k] = v; }); } catch (e) {}
+  var state = {
+    ev: q.ev === "all" && multi ? "all" : (evById[q.ev] ? q.ev : "latest"),
+    x: q.x === "kmh" ? "kmh" : "rpm", unit: q.unit === "kw" ? "kw" : "hp",
+    trim: q.trim === "1", stalls: q.stalls !== "0", sel: {}
+  };
+  function viewEvents() { return state.ev === "all" ? events : [state.ev === "latest" ? latest : evById[state.ev]]; }
+  function inView(r) { return viewEvents().indexOf(r._ev) >= 0; }
+  function defaultSel() {
+    state.sel = {};
+    var target = state.ev === "all" ? latest : viewEvents()[0];
+    valid.forEach(function (r) { if (r.best && r._ev === target) state.sel[r.id] = true; });
+  }
+  if (q.runs) q.runs.split(",").forEach(function (id) { if (byId[id]) state.sel[id] = true; });
+  else defaultSel();
+  function dash(r) { return state.ev === "all" ? DASHES[r._ev.age % DASHES.length] : r._runDash; }
+  function label(r) { return "#" + r.car + " " + r.team + " · " + (state.ev === "all" ? r._ev.name + " · " : "") + "run " + r.run; }
+
+  function syncUrl() {
+    try {
+      var p = new URLSearchParams();
+      if (state.ev !== "latest") p.set("ev", state.ev);
+      p.set("runs", Object.keys(state.sel).filter(function (id) { return state.sel[id] && inView(byId[id]); }).join(","));
+      if (state.x !== "rpm") p.set("x", state.x);
+      if (state.unit !== "hp") p.set("unit", state.unit);
+      if (state.trim) p.set("trim", "1");
+      if (!state.stalls) p.set("stalls", "0");
+      history.replaceState(null, "", "?" + p.toString().replace(/%2F/g, "/").replace(/%2C/g, ","));
+    } catch (e) { /* sandboxed viewers (e.g. Google Drive) may block URL updates */ }
+  }
+
+  // ---- layout ----
+  var toggles = [];
+  function toggle(text, key, val, title) {
+    var b = h("button", { text: text, title: title || "", onclick: function () { state[key] = val === undefined ? !state[key] : val; draw(); } });
+    toggles.push(function () { b.className = (val === undefined ? state[key] : state[key] === val) ? "on" : ""; });
+    return b;
+  }
+  function selWhere(pred) { valid.forEach(function (r) { if (inView(r)) state.sel[r.id] = pred(r); }); renderPicker(); draw(); }
+
+  var evSelect = null;
+  if (multi) {
+    evSelect = h("select", { title: "Which event's runs to list" });
+    evSelect.appendChild(h("option", { value: "latest", text: "Latest: " + latest.name + " (" + fdate(latest.date) + ")" }));
+    events.forEach(function (e) { evSelect.appendChild(h("option", { value: e.id, text: e.name + " (" + fdate(e.date) + ")" })); });
+    evSelect.appendChild(h("option", { value: "all", text: "All events (compare)" }));
+    evSelect.value = state.ev;
+    evSelect.addEventListener("change", function () {
+      state.ev = evSelect.value;
+      if (state.ev !== "all") defaultSel();
+      renderPicker(); renderAbout(); draw();
+    });
+  }
+
+  app.textContent = "";
+  app.appendChild(h("div", { "class": "bar" }, [
+    h("h1", { text: "Micra Endurance – dyno results" }),
+    evSelect || h("b", { text: latest.name + " (" + fdate(latest.date) + ")" }),
+    h("span", { "class": "grp" }, [toggle("RPM", "x", "rpm"), toggle("km/h", "x", "kmh")]),
+    h("span", { "class": "grp" }, [toggle("HP", "unit", "hp"), toggle("kW", "unit", "kw")]),
+    toggle("Trim transients", "trim", undefined, "Hide the start-of-ramp spike and the end-of-pull limiter drop"),
+    toggle("Mark stalls", "stalls", undefined, "Shade rpm ranges where the pull stalled (wheel slip, clutch, misfire)"),
+    h("span", { "class": "grp" }, [
+      h("button", { text: "Best per team", title: "Each team's best run (per event when comparing events)", onclick: function () { selWhere(function (r) { return r.best; }); } }),
+      h("button", { text: "All", onclick: function () { selWhere(function () { return true; }); } }),
+      h("button", { text: "None", onclick: function () { selWhere(function () { return false; }); } })
+    ])
+  ]));
+  var picker = h("div", { "class": "picker" });
+  var charts = h("div", { "class": "charts" });
+  app.appendChild(h("div", { "class": "layout" }, [picker, charts]));
+  var tip = h("div", { "class": "tip" });
+  var svgP = s("svg"), svgT = s("svg");
+  charts.appendChild(tip); charts.appendChild(svgP); charts.appendChild(svgT);
+  var tableBox = h("div", { "class": "scroll" });
+  app.appendChild(tableBox);
+  var aboutBox = h("details");
+  app.appendChild(aboutBox);
+
+  function runRow(r) {
+    var cb = h("input", { type: "checkbox" });
+    cb.checked = !!state.sel[r.id];
+    cb.addEventListener("change", function () { state.sel[r.id] = cb.checked; renderPicker(); draw(); });
+    return h("label", { "class": "run" }, [cb,
+      h("span", { "class": "sw", style: "border-color:" + r._color + ";border-top-style:" + (dash(r) ? "dashed" : "solid") }),
+      "run " + r.run + (r.note ? " (" + r.note + ")" : "") + " · " + fmt(r.repHp) + " HP" + (r.best ? " ★" : ""),
+      r.notes.length ? h("span", { "class": "warn", text: "⚠ " + r.notes.length, title: r.notes.join("\n") }) : null]);
+  }
+  function renderPicker() {
+    picker.textContent = "";
+    var vis = valid.filter(inView);
+    allTeams.forEach(function (t) {
+      var tr = vis.filter(function (r) { return r.team === t; });
+      if (!tr.length) return;
+      var allOn = tr.every(function (r) { return state.sel[r.id]; });
+      picker.appendChild(h("div", { "class": "team", onclick: function () { tr.forEach(function (r) { state.sel[r.id] = !allOn; }); renderPicker(); draw(); } },
+        [h("span", { "class": "sw", style: "border-color:" + tr[0]._color }), "#" + tr[tr.length - 1].car + " " + t]));
+      viewEvents().forEach(function (e) {
+        var er = tr.filter(function (r) { return r._ev === e; });
+        if (!er.length) return;
+        if (state.ev === "all") picker.appendChild(h("div", { "class": "evh", text: e.name + " · " + fdate(e.date) + (er[0].car !== tr[tr.length - 1].car ? " · #" + er[0].car : "") }));
+        er.forEach(function (r) { picker.appendChild(runRow(r)); });
+      });
+    });
+  }
+
+  function series(r) {
+    var c = r.curve, pts = [], k = state.unit === "kw" ? 0.7457 : 1;
+    for (var i = 0; i < c.rpm.length; i++) {
+      if (state.trim && (c.rpm[i] < c.clean || c.rpm[i] > c.cleanTo)) continue;
+      pts.push({ x: state.x === "rpm" ? c.rpm[i] : c.kmh[i], rpm: c.rpm[i], p: c.hp[i] * k, t: c.tq[i] });
+    }
+    return pts;
+  }
+
+  var layout = null;
+  function drawChart(svg, sel, key, title, xr, height) {
+    var w = Math.max(charts.clientWidth, 280), m = { l: 46, r: 12, t: 22, b: 26 };
+    svg.setAttribute("viewBox", "0 0 " + w + " " + height);
+    svg.setAttribute("height", height);
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var lo = Infinity, hi = -Infinity;
+    sel.forEach(function (r) { r._pts.forEach(function (p) { lo = Math.min(lo, p[key]); hi = Math.max(hi, p[key]); }); });
+    if (!isFinite(lo)) { lo = 0; hi = 1; }
+    var pad = (hi - lo) * 0.06 || 1; lo -= pad; hi += pad;
+    var X = function (v) { return m.l + (v - xr[0]) / (xr[1] - xr[0] || 1) * (w - m.l - m.r); };
+    var Y = function (v) { return height - m.b - (v - lo) / (hi - lo) * (height - m.t - m.b); };
+    var g = s("g", { "class": "grid" }), ax = s("g", { "class": "axis" });
+    niceTicks(lo, hi, 5).forEach(function (v) {
+      g.appendChild(s("line", { x1: m.l, x2: w - m.r, y1: Y(v), y2: Y(v) }));
+      var t = s("text", { x: m.l - 6, y: Y(v) + 4, "text-anchor": "end" }); t.textContent = v; ax.appendChild(t);
+    });
+    niceTicks(xr[0], xr[1], Math.max(3, Math.floor(w / 90))).forEach(function (v) {
+      g.appendChild(s("line", { x1: X(v), x2: X(v), y1: m.t, y2: height - m.b }));
+      var t = s("text", { x: X(v), y: height - 8, "text-anchor": "middle" }); t.textContent = v; ax.appendChild(t);
+    });
+    var tt = s("text", { x: m.l, y: 14, "font-size": 12, "font-weight": 600, fill: "#1d2330" }); tt.textContent = title;
+    svg.appendChild(g); svg.appendChild(ax); svg.appendChild(tt);
+    if (state.stalls && state.x === "rpm") sel.forEach(function (r) {
+      (r.stalls || []).forEach(function (st) {
+        svg.appendChild(s("rect", { x: X(st[0]), width: Math.max(X(st[1]) - X(st[0]), 2), y: m.t, height: height - m.t - m.b, fill: r._color, "fill-opacity": 0.1 }));
+      });
+    });
+    sel.forEach(function (r) {
+      var d = r._pts.map(function (p, i) { return (i ? "L" : "M") + X(p.x).toFixed(1) + " " + Y(p[key]).toFixed(1); }).join("");
+      svg.appendChild(s("path", { d: d, fill: "none", stroke: r._color, "stroke-width": 1.8, "stroke-dasharray": dash(r), "stroke-linejoin": "round" }));
+    });
+    if (!sel.length) { var e = s("text", { x: w / 2, y: height / 2, "text-anchor": "middle", fill: "#7a8194" }); e.textContent = "Select runs from the list"; svg.appendChild(e); }
+    svg._cross = s("line", { y1: m.t, y2: height - m.b, stroke: "#1d2330", "stroke-dasharray": "3 3", visibility: "hidden" });
+    svg.appendChild(svg._cross);
+    return { m: m, w: w };
+  }
+
+  function draw() {
+    app.classList.toggle("narrow", app.clientWidth < 760);
+    toggles.forEach(function (f) { f(); });
+    var sel = valid.filter(function (r) { return state.sel[r.id] && inView(r); });
+    var xlo = Infinity, xhi = -Infinity;
+    sel.forEach(function (r) { r._pts = series(r); r._pts.forEach(function (p) { xlo = Math.min(xlo, p.x); xhi = Math.max(xhi, p.x); }); });
+    var xr = isFinite(xlo) ? [xlo, xhi] : (state.x === "rpm" ? [2000, 7000] : [60, 200]);
+    var pu = state.unit === "kw" ? "kW" : "HP", xu = state.x === "rpm" ? "rpm" : "km/h";
+    var tall = charts.clientWidth < 500 ? 220 : Math.min(340, Math.max(260, Math.round((window.innerHeight - 140) / 2)));
+    layout = drawChart(svgP, sel, "p", "Power (" + pu + ") vs " + xu, xr, tall);
+    drawChart(svgT, sel, "t", "Torque (Nm) vs " + xu, xr, tall);
+    layout.sel = sel; layout.xr = xr;
+    renderTable(sel);
+    syncUrl();
+  }
+
+  function nearest(pts, x) {
+    var best = null, bd = Infinity;
+    for (var i = 0; i < pts.length; i++) { var d = Math.abs(pts[i].x - x); if (d < bd) { bd = d; best = pts[i]; } }
+    return best;
+  }
+  function onMove(ev) {
+    if (!layout || !layout.sel.length) return;
+    var rect = ev.currentTarget.getBoundingClientRect(), L = layout;
+    var px = (ev.clientX - rect.left) * (L.w / rect.width);
+    var xv = L.xr[0] + (px - L.m.l) / (L.w - L.m.l - L.m.r) * (L.xr[1] - L.xr[0]);
+    if (xv < L.xr[0] || xv > L.xr[1]) return hideTip();
+    [svgP, svgT].forEach(function (sv) { sv._cross.setAttribute("x1", px); sv._cross.setAttribute("x2", px); sv._cross.setAttribute("visibility", "visible"); });
+    var rows = L.sel.map(function (r) { var p = nearest(r._pts, xv); return p ? { r: r, p: p } : null; })
+      .filter(Boolean).sort(function (a, b) { return b.p.p - a.p.p; });
+    var pu = state.unit === "kw" ? "kW" : "HP";
+    tip.innerHTML = "<b>" + (state.x === "rpm" ? Math.round(xv) + " rpm" : fmt(xv) + " km/h") + "</b><table>" + rows.map(function (o) {
+      return "<tr><td><span style='color:" + o.r._color + "'>■</span> " + esc(label(o.r)) + "</td><td class='num'>" + fmt(o.p.p) + " " + pu + "</td><td class='num'>" + fmt(o.p.t) + " Nm</td></tr>";
+    }).join("") + "</table>";
+    tip.style.display = "block";
+    var cr = charts.getBoundingClientRect(), left = ev.clientX - cr.left + 14;
+    if (left + tip.offsetWidth > cr.width) left = ev.clientX - cr.left - tip.offsetWidth - 14;
+    tip.style.left = Math.max(0, left) + "px";
+    tip.style.top = (ev.clientY - cr.top + 10) + "px";
+  }
+  function hideTip() { tip.style.display = "none"; [svgP, svgT].forEach(function (sv) { if (sv._cross) sv._cross.setAttribute("visibility", "hidden"); }); }
+  [svgP, svgT].forEach(function (sv) {
+    sv.addEventListener("pointermove", onMove);
+    sv.addEventListener("pointerdown", onMove);
+    sv.addEventListener("pointerleave", hideTip);
+  });
+
+  function peak(pts, key) { var b = null; pts.forEach(function (p) { if (!b || p[key] > b[key]) b = p; }); return b || {}; }
+  function renderTable(sel) {
+    if (!sel.length) { tableBox.innerHTML = ""; return; }
+    var pu = state.unit === "kw" ? "kW" : "HP", k = state.unit === "kw" ? 0.7457 : 1, showEv = state.ev === "all";
+    var rows = sel.map(function (r) { return { r: r, p: peak(r._pts, "p"), t: peak(r._pts, "t") }; })
+      .sort(function (a, b) { return b.r.repHp - a.r.repHp; });
+    tableBox.innerHTML = "<table class='t'><tr><th></th><th>Team</th>" + (showEv ? "<th>Event</th>" : "") + "<th>Run</th>" +
+      "<th class='num' title='Peak from the dyno sheet (highest single sample)'>Official " + pu + "</th>" +
+      "<th class='num' title='Peak of the smoothed curve as drawn'>Graph " + pu + "</th><th class='num'>@ rpm</th>" +
+      "<th class='num'>Peak Nm</th><th class='num'>@ rpm</th><th class='num'>Corr. factor</th><th class='num'>Temp °C</th><th>Notes</th></tr>" +
+      rows.map(function (o) {
+        var r = o.r;
+        return "<tr><td><span style='color:" + r._color + "'>■</span></td><td>#" + esc(r.car) + " " + esc(r.team) + "</td>" +
+          (showEv ? "<td>" + esc(r._ev.name) + "</td>" : "") + "<td>" + esc(r.run) + (r.note ? " <span class='mut'>" + esc(r.note) + "</span>" : "") + "</td>" +
+          "<td class='num'><b>" + fmt(r.repHp * k) + "</b></td><td class='num'>" + fmt(o.p.p) + "</td><td class='num'>" + fmt(o.p.rpm, 0) + "</td>" +
+          "<td class='num'>" + fmt(o.t.t) + "</td><td class='num'>" + fmt(o.t.rpm, 0) + "</td>" +
+          "<td class='num'>" + fmt(r.cf, 3) + "</td><td class='num'>" + fmt(r.temp) + "</td><td class='note'>" + r.notes.map(esc).join("<br>") + "</td></tr>";
+      }).join("") + "</table>";
+  }
+
+  function renderAbout() {
+    var P = DATA.processing;
+    aboutBox.innerHTML = "<summary>About the data</summary><ul>" +
+      viewEvents().map(function (e) {
+        var C = e.conditions;
+        return "<li><b>" + esc(e.name) + "</b>, " + fdate(e.date) + (e.location ? ", " + esc(e.location) : "") + ": dyno " + esc(e.dyno || "?") +
+          ", corrected to " + esc(e.corrType) + " (factor " + fmt(C.corr_fact.min, 3) + "–" + fmt(C.corr_fact.max, 3) + ", " + fmt(C.temp_c.min) + "–" + fmt(C.temp_c.max) + " °C)." +
+          (e.excluded.length ? " Not shown (aborted pulls): " + e.excluded.map(esc).join(", ") + "." : "") + "</li>";
+      }).join("") +
+      (multi ? "<li>When comparing events, remember that a different dyno or setup can shift results by a few percent even after weather correction.</li>" : "") +
+      "<li>Engine rpm is calculated from roller speed and each car's gear ratio, as entered on the dyno. The km/h axis uses only measured roller speed.</li>" +
+      "<li>Torque is calculated from power and rpm. Curves are lightly smoothed (" + P.curve_smooth_window_samples + "-sample average, " + P.rpm_step + " rpm steps).</li>" +
+      "<li><b>Official HP</b> is the dyno sheet figure (highest single sample); <b>Graph HP</b> and the torque peak follow the smoothed curve as drawn, so they are usually a few tenths lower.</li>" +
+      "<li><b>Trim transients</b> hides the first " + P.start_trim_rpm + " rpm of each pull (start-up torque spike) and the drop at the rev limiter.</li>" +
+      "<li><b>★</b> marks each team's best run of the event without stalls. <b>⚠</b> marks runs where the rpm stopped climbing mid-pull (shaded on the charts); the curve is unreliable in that range.</li>" +
+      (multi ? "<li>In <i>All events</i> mode the line style shows the event: solid = latest, dashed = older.</li>" : "") +
+      "<li>The address bar always holds the current view, so you can copy it to share exactly these runs.</li>" +
+      "</ul><p class='mut'>Generated " + esc(DATA.generated) + ".</p>";
+  }
+
+  renderPicker();
+  renderAbout();
+  draw();
+  var pending = null;
+  function onResize() { if (!pending) pending = setTimeout(function () { pending = null; draw(); }, 120); }
+  if ("ResizeObserver" in window) new ResizeObserver(onResize).observe(app); else window.addEventListener("resize", onResize);
+})();
+</script>
+</body>
+</html>

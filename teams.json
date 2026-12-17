@@ -1,0 +1,15 @@
+{
+ "_doc": "Canonical team names with a fixed chart colour. 'aliases' lists other spellings found in dyno files (header model or filename); they are merged into the canonical team. Teams missing here still work but get an automatic colour.",
+ "teams": [
+  {"name": "BENECAR RACING", "color": "#e6194b", "aliases": []},
+  {"name": "JÄTEHUOLTO RACING TEAM", "color": "#3cb44b", "aliases": []},
+  {"name": "KIIRED JA VIHASED", "color": "#4363d8", "aliases": []},
+  {"name": "NITRO VELOCITY", "color": "#f58231", "aliases": []},
+  {"name": "NOTZILLA", "color": "#911eb4", "aliases": []},
+  {"name": "PASIS GARAGE", "color": "#00a3a3", "aliases": []},
+  {"name": "SWWR", "color": "#d63384", "aliases": []},
+  {"name": "TYNNYRIPALVELU", "color": "#808000", "aliases": []},
+  {"name": "VAUHTIKAUPPA", "color": "#9a6324", "aliases": []},
+  {"name": "VIRALAN VINGUTTAJAT", "color": "#000075", "aliases": []}
+ ]
+}
