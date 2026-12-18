@@ -12,6 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import teams as team_registry  # noqa: E402
+import entries as entry_list  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE = Path(__file__).parent / "template.html"
@@ -26,8 +27,10 @@ def notes(rec):
     return out
 
 
-def compact(rec, event_id, canon):
+def compact(rec, event_id, canon, entries):
+    model = (entries.get(rec.get("car") or "") or {}).get("model") or rec.get("car_model")
     out = {"id": f"{event_id}/{rec.get('id')}", "ev": event_id, "team": canon(rec.get("team")), "car": rec.get("car"),
+           "model": model,
            "run": rec.get("run"), "note": rec.get("note"), "valid": rec["valid"], "best": rec.get("team_best", False),
            "notes": notes(rec)}
     if rec["valid"]:
@@ -52,7 +55,8 @@ def main():
             "id": ev["id"], "name": ev.get("name", ev["id"]), "date": ev.get("date", ""), "location": ev.get("location", ""),
             "dyno": ", ".join(dynos), "corrType": " / ".join(corr), "conditions": ds["summary"]["conditions"],
             "excluded": [f"#{r.get('car')} {canon(r.get('team'))} run {r.get('run')}" for r in ds["runs"] if not r["valid"]]})
-        runs += [compact(r, ev["id"], canon) for r in ds["runs"]]
+        entries = entry_list.load(f.parent)
+        runs += [compact(r, ev["id"], canon, entries) for r in ds["runs"]]
         processing = ds["processing"]
     if not events:
         sys.exit("no events/*/runs.json found; run tools/build_data.py first")

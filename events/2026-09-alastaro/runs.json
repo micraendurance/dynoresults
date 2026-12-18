@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_utc": "2026-12-17T05:58:35+00:00",
+ "generated_utc": "2026-12-18T05:32:58+00:00",
  "event": {
   "id": "2026-09-alastaro",
   "name": "Alastaro 2026",
@@ -823,6 +823,8 @@
     "hp": 75.42,
     "tq_nm": 109.29
    },
+   "car_model": "K11",
+   "engine": "1.4",
    "valid": true,
    "team_best": false
   },
@@ -1621,6 +1623,8 @@
     "hp": 76.54,
     "tq_nm": 104.28
    },
+   "car_model": "K11",
+   "engine": "1.4",
    "valid": true,
    "team_best": false
   },
@@ -2428,6 +2432,8 @@
     "hp": 77.34,
     "tq_nm": 105.41
    },
+   "car_model": "K11",
+   "engine": "1.4",
    "valid": true,
    "team_best": true
   },
@@ -3257,6 +3263,8 @@
     "hp": 63.58,
     "tq_nm": 88.43
    },
+   "car_model": "K11",
+   "engine": "1.3",
    "valid": true,
    "team_best": false
   },
@@ -4090,6 +4098,8 @@
     "hp": 64.17,
     "tq_nm": 89.73
    },
+   "car_model": "K11",
+   "engine": "1.3",
    "valid": true,
    "team_best": false
   },
@@ -4911,6 +4921,8 @@
     "hp": 65.03,
     "tq_nm": 90.6
    },
+   "car_model": "K11",
+   "engine": "1.3",
    "valid": true,
    "team_best": true
   },
@@ -5731,6 +5743,8 @@
     "hp": 73.49,
     "tq_nm": 101.53
    },
+   "car_model": "K11",
+   "engine": "1.4",
    "valid": true,
    "team_best": false
   },
@@ -6560,6 +6574,8 @@
     "hp": 74.02,
     "tq_nm": 104.99
    },
+   "car_model": "K11",
+   "engine": "1.4",
    "valid": true,
    "team_best": true
   },
@@ -7402,6 +7418,8 @@
     "hp": 73.42,
     "tq_nm": 97.07
    },
+   "car_model": "K11",
+   "engine": "1.4",
    "valid": true,
    "team_best": false
   },
@@ -8243,6 +8261,8 @@
     "hp": 73.58,
     "tq_nm": 98.27
    },
+   "car_model": "K11",
+   "engine": "1.4",
    "valid": true,
    "team_best": false
   },
@@ -9060,6 +9080,8 @@
     "hp": 73.76,
     "tq_nm": 97.81
    },
+   "car_model": "K11",
+   "engine": "1.4",
    "valid": true,
    "team_best": true
   },
@@ -9070,6 +9092,11 @@
      "level": "error",
      "code": "ABORTED_RUN",
      "msg": "max rpm 1253, reported peak 1.3 HP; not a full pull"
+    },
+    {
+     "level": "info",
+     "code": "ENTRY_TEAM_MISMATCH",
+     "msg": "dyno team 'NOTZILLA' vs entry list 'Bogeyracing' for #23"
     }
    ],
    "id": "23-8573",
@@ -9117,6 +9144,8 @@
     "duration_s": 2.02,
     "ramp_rate_rpm_s": 186.0
    },
+   "car_model": "K11",
+   "engine": "1.3",
    "valid": false,
    "team_best": false
   },
@@ -9127,6 +9156,11 @@
      "level": "error",
      "code": "ABORTED_RUN",
      "msg": "max rpm 1127, reported peak 0.0 HP; not a full pull"
+    },
+    {
+     "level": "info",
+     "code": "ENTRY_TEAM_MISMATCH",
+     "msg": "dyno team 'NOTZILLA' vs entry list 'Bogeyracing' for #23"
     }
    ],
    "id": "23-8574",
@@ -9174,6 +9208,8 @@
     "duration_s": 0.12,
     "ramp_rate_rpm_s": 92.0
    },
+   "car_model": "K11",
+   "engine": "1.3",
    "valid": false,
    "team_best": false
   },
@@ -9189,6 +9225,11 @@
      "level": "info",
      "code": "END_CUT",
      "msg": "power falls off after 6100 rpm (limiter / lift at end of pull); 125 rpm tail hidden when trimming"
+    },
+    {
+     "level": "info",
+     "code": "ENTRY_TEAM_MISMATCH",
+     "msg": "dyno team 'NOTZILLA' vs entry list 'Bogeyracing' for #23"
     },
     {
      "level": "info",
@@ -9956,6 +9997,8 @@
     "hp": 54.65,
     "tq_nm": 91.8
    },
+   "car_model": "K11",
+   "engine": "1.3",
    "valid": true,
    "team_best": false
   },
@@ -9966,6 +10009,11 @@
      "level": "info",
      "code": "END_CUT",
      "msg": "power falls off after 6100 rpm (limiter / lift at end of pull); 125 rpm tail hidden when trimming"
+    },
+    {
+     "level": "info",
+     "code": "ENTRY_TEAM_MISMATCH",
+     "msg": "dyno team 'NOTZILLA' vs entry list 'Bogeyracing' for #23"
     },
     {
      "level": "info",
@@ -10737,6 +10785,8 @@
     "hp": 56.45,
     "tq_nm": 93.58
    },
+   "car_model": "K11",
+   "engine": "1.3",
    "valid": true,
    "team_best": false
   },
@@ -10752,6 +10802,11 @@
      "level": "info",
      "code": "END_CUT",
      "msg": "power falls off after 6100 rpm (limiter / lift at end of pull); 75 rpm tail hidden when trimming"
+    },
+    {
+     "level": "info",
+     "code": "ENTRY_TEAM_MISMATCH",
+     "msg": "dyno team 'NOTZILLA' vs entry list 'Bogeyracing' for #23"
     }
    ],
    "id": "23-8577",
@@ -11506,6 +11561,8 @@
     "hp": 60.61,
     "tq_nm": 93.88
    },
+   "car_model": "K11",
+   "engine": "1.3",
    "valid": true,
    "team_best": false
   },
@@ -11516,6 +11573,11 @@
      "level": "info",
      "code": "END_CUT",
      "msg": "power falls off after 6075 rpm (limiter / lift at end of pull); 125 rpm tail hidden when trimming"
+    },
+    {
+     "level": "info",
+     "code": "ENTRY_TEAM_MISMATCH",
+     "msg": "dyno team 'NOTZILLA' vs entry list 'Bogeyracing' for #23"
     }
    ],
    "id": "23-8578",
@@ -12274,6 +12336,8 @@
     "hp": 61.39,
     "tq_nm": 95.29
    },
+   "car_model": "K11",
+   "engine": "1.3",
    "valid": true,
    "team_best": true
   },
@@ -13066,6 +13130,8 @@
     "hp": 62.54,
     "tq_nm": 99.45
    },
+   "car_model": "K11",
+   "engine": null,
    "valid": true,
    "team_best": true
   },
@@ -13847,6 +13913,8 @@
     "hp": 58.39,
     "tq_nm": 98.48
    },
+   "car_model": "K11",
+   "engine": null,
    "valid": true,
    "team_best": false
   },
@@ -14636,6 +14704,8 @@
     "hp": 53.89,
     "tq_nm": 93.84
    },
+   "car_model": "K11",
+   "engine": null,
    "valid": true,
    "team_best": false
   },
@@ -15489,6 +15559,8 @@
     "hp": 73.0,
     "tq_nm": 106.34
    },
+   "car_model": "K12",
+   "engine": "1.4",
    "valid": true,
    "team_best": false
   },
@@ -16349,6 +16421,8 @@
     "hp": 74.05,
     "tq_nm": 107.11
    },
+   "car_model": "K12",
+   "engine": "1.4",
    "valid": true,
    "team_best": false
   },
@@ -17209,6 +17283,8 @@
     "hp": 74.07,
     "tq_nm": 107.27
    },
+   "car_model": "K12",
+   "engine": "1.4",
    "valid": true,
    "team_best": false
   },
@@ -18078,6 +18154,8 @@
     "hp": 75.32,
     "tq_nm": 108.14
    },
+   "car_model": "K12",
+   "engine": "1.4",
    "valid": true,
    "team_best": true
   },
@@ -18946,6 +19024,8 @@
     "hp": 77.51,
     "tq_nm": 107.64
    },
+   "car_model": "K12",
+   "engine": "1.4",
    "valid": true,
    "team_best": false
   },
@@ -19826,6 +19906,8 @@
     "hp": 77.89,
     "tq_nm": 107.78
    },
+   "car_model": "K12",
+   "engine": "1.4",
    "valid": true,
    "team_best": false
   },
@@ -20694,6 +20776,8 @@
     "hp": 78.62,
     "tq_nm": 108.36
    },
+   "car_model": "K12",
+   "engine": "1.4",
    "valid": true,
    "team_best": true
   },
@@ -21547,6 +21631,8 @@
     "hp": 63.03,
     "tq_nm": 86.32
    },
+   "car_model": "K11",
+   "engine": "1.3",
    "valid": true,
    "team_best": false
   },
@@ -22392,6 +22478,8 @@
     "hp": 63.35,
     "tq_nm": 87.56
    },
+   "car_model": "K11",
+   "engine": "1.3",
    "valid": true,
    "team_best": true
   },
@@ -23230,6 +23318,8 @@
     "hp": 73.07,
     "tq_nm": 98.32
    },
+   "car_model": "K11",
+   "engine": "1.4",
    "valid": true,
    "team_best": false
   },
@@ -24056,6 +24146,8 @@
     "hp": 72.15,
     "tq_nm": 96.71
    },
+   "car_model": "K11",
+   "engine": "1.4",
    "valid": true,
    "team_best": true
   },
@@ -24878,6 +24970,8 @@
     "hp": 71.22,
     "tq_nm": 92.25
    },
+   "car_model": "K11",
+   "engine": "1.4",
    "valid": true,
    "team_best": false
   }

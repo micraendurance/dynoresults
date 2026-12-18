@@ -1,0 +1,341 @@
+{
+ "_doc": "Public entry info from the participation list (car number -> team, body model, engine). Put manual corrections under 'overrides'; they survive re-import.",
+ "source": "alastaro_2026-09-05_ilmoittautuneet.xlsx",
+ "cars": {
+  "2": {
+   "team": "RVT Motorsport",
+   "model": "K11",
+   "engine": "1.3"
+  },
+  "6": {
+   "team": "Bara Sex",
+   "model": "K11",
+   "engine": "1.4"
+  },
+  "13": {
+   "team": "Varikkojätkät racing",
+   "model": "K11",
+   "engine": "1.3"
+  },
+  "14": {
+   "team": "Kötöstys racing",
+   "model": "K12",
+   "engine": "1.4"
+  },
+  "15": {
+   "team": "Sininen Salama",
+   "model": "K12",
+   "engine": "1.4"
+  },
+  "16": {
+   "team": "Hiilikaivos",
+   "model": "K11",
+   "engine": "1.4"
+  },
+  "18": {
+   "team": "KPHRT",
+   "model": "K11",
+   "engine": "1.4"
+  },
+  "22": {
+   "team": "TTMK",
+   "model": "K11",
+   "engine": "1.3"
+  },
+  "23": {
+   "team": "Bogeyracing",
+   "model": "K11",
+   "engine": "1.3"
+  },
+  "24": {
+   "team": "Site Patrol RacingTeam",
+   "model": "K12",
+   "engine": "1.4"
+  },
+  "25": {
+   "team": "Tarfall Racing",
+   "model": "K11",
+   "engine": "1.4"
+  },
+  "26": {
+   "team": "Scuderia Slow Motion",
+   "model": "K11",
+   "engine": "1.4"
+  },
+  "29": {
+   "team": "Viralan Vinguttajat",
+   "model": "K11",
+   "engine": "1.4"
+  },
+  "30": {
+   "team": "PitBull Cruising",
+   "model": "K11",
+   "engine": "1.4"
+  },
+  "32": {
+   "team": "Kiired ja vihased",
+   "model": "K11",
+   "engine": "1.3"
+  },
+  "33": {
+   "team": "Migrite Racing Team",
+   "model": "K11",
+   "engine": "1.3"
+  },
+  "37": {
+   "team": "Micreeni Racing",
+   "model": "K11",
+   "engine": "1.4"
+  },
+  "38": {
+   "team": "Pasi's Garage",
+   "model": null,
+   "engine": null
+  },
+  "39": {
+   "team": "Jacobson Racing",
+   "model": "K11",
+   "engine": "1.3"
+  },
+  "45": {
+   "team": "Tynnyripalvelu.fi",
+   "model": "K12",
+   "engine": "1.4"
+  },
+  "46": {
+   "team": "KJL Racing Team",
+   "model": "K11",
+   "engine": "1.3"
+  },
+  "48": {
+   "team": "NoboxRacing",
+   "model": "K11",
+   "engine": "1.3"
+  },
+  "54": {
+   "team": "Purple4 Racing",
+   "model": "K11",
+   "engine": "1.3"
+  },
+  "57": {
+   "team": "Kibbo Racing",
+   "model": "K11",
+   "engine": "1.4"
+  },
+  "60": {
+   "team": "Reshinguchimu",
+   "model": "K11",
+   "engine": "1.3"
+  },
+  "61": {
+   "team": "Hiilikaivos 2",
+   "model": "K11",
+   "engine": "1.4"
+  },
+  "62": {
+   "team": "Triple S Racing",
+   "model": "K11",
+   "engine": "1.3"
+  },
+  "66": {
+   "team": "Tehdastiimi 66",
+   "model": "K11",
+   "engine": "1.4"
+  },
+  "67": {
+   "team": "SumoNismo",
+   "model": "K11",
+   "engine": "1.3"
+  },
+  "75": {
+   "team": "High Pressure Team",
+   "model": "K11",
+   "engine": "1.3"
+  },
+  "76": {
+   "team": "SimPUNK!",
+   "model": "K11",
+   "engine": "1.4"
+  },
+  "80": {
+   "team": "Benecars Racing",
+   "model": "K11",
+   "engine": "1.4"
+  },
+  "82": {
+   "team": "NKGP",
+   "model": null,
+   "engine": null
+  },
+  "86": {
+   "team": "South West Wind Racing",
+   "model": "K12",
+   "engine": "1.4"
+  },
+  "88": {
+   "team": "Green Hornet",
+   "model": "K11",
+   "engine": "1.4"
+  },
+  "90": {
+   "team": "Sheet Billet",
+   "model": "K11",
+   "engine": "1.4"
+  },
+  "98": {
+   "team": "Ysikasi",
+   "model": "K12",
+   "engine": "1.4"
+  },
+  "99": {
+   "team": "Vauhtikauppa.fi",
+   "model": "K11",
+   "engine": "1.3"
+  },
+  "101": {
+   "team": "Motest Racing",
+   "model": "K11",
+   "engine": "1.4"
+  },
+  "107": {
+   "team": "Nitro Velocity",
+   "model": "K11",
+   "engine": "1.4"
+  },
+  "110": {
+   "team": "Bogeyracing / Team Alastaro",
+   "model": "K11",
+   "engine": "1.3"
+  },
+  "111": {
+   "team": "RXO Motorsport",
+   "model": "K11",
+   "engine": "1.3"
+  },
+  "121": {
+   "team": "Team Rötölä",
+   "model": "K11",
+   "engine": "1.3"
+  },
+  "123": {
+   "team": "Wauhko Racing Team",
+   "model": "K12",
+   "engine": "1.4"
+  },
+  "142": {
+   "team": "MaKoSa Racing",
+   "model": "K11",
+   "engine": "1.4"
+  },
+  "188": {
+   "team": "Jes jes",
+   "model": null,
+   "engine": null
+  },
+  "192": {
+   "team": "Kustavintien Tunarit",
+   "model": "K11",
+   "engine": "1.4"
+  },
+  "199": {
+   "team": "99 Motorsport",
+   "model": "K11",
+   "engine": "1.4"
+  },
+  "200": {
+   "team": "TEAM-200",
+   "model": "K11",
+   "engine": "1.4"
+  },
+  "202": {
+   "team": "Team 200",
+   "model": "K12",
+   "engine": "1.4"
+  },
+  "242": {
+   "team": "PMV Racing",
+   "model": "K11",
+   "engine": "1.4"
+  },
+  "247": {
+   "team": "Racettipaketti Raking",
+   "model": "K11",
+   "engine": "1.4"
+  },
+  "258": {
+   "team": "MicraWave",
+   "model": "K11",
+   "engine": "1.3"
+  },
+  "270": {
+   "team": "Hollola Motorsport",
+   "model": "K11",
+   "engine": "1.3"
+  },
+  "313": {
+   "team": "MicRed",
+   "model": "K11",
+   "engine": "1.4"
+  },
+  "330": {
+   "team": "ISB-Motorsport",
+   "model": "K11",
+   "engine": "1.4"
+  },
+  "405": {
+   "team": "Kilpatalli 405",
+   "model": "K11",
+   "engine": "1.3"
+  },
+  "455": {
+   "team": "455 Racing",
+   "model": "K11",
+   "engine": "1.4"
+  },
+  "500": {
+   "team": "StoneRacing",
+   "model": "K11",
+   "engine": "1.4"
+  },
+  "510": {
+   "team": "Ma-To Racing",
+   "model": "K11",
+   "engine": "1.3"
+  },
+  "689": {
+   "team": "3Bananas",
+   "model": "K11",
+   "engine": "1.3"
+  },
+  "699": {
+   "team": "Tö lund",
+   "model": "K12",
+   "engine": "1.4"
+  },
+  "711": {
+   "team": "Mega Micra Team",
+   "model": "K11",
+   "engine": "1.3"
+  },
+  "740": {
+   "team": "Tukitiimi",
+   "model": "K11",
+   "engine": "1.3"
+  },
+  "817": {
+   "team": "Jätehuolto Racing Team",
+   "model": "K11",
+   "engine": "1.4"
+  },
+  "999": {
+   "team": "Rct Rallin kuhinaa",
+   "model": "K11",
+   "engine": "1.4"
+  }
+ },
+ "overrides": {
+  "38": {
+   "model": "K11"
+  }
+ }
+}

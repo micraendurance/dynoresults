@@ -19,6 +19,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import spx  # noqa: E402
 import teams as team_registry  # noqa: E402
+import entries as entry_list  # noqa: E402
 
 SCHEMA_VERSION = 1
 W_PER_HP = 745.7
@@ -301,6 +302,9 @@ def build_event(event_dir):
     raw_dir.mkdir(exist_ok=True)
     canon = team_registry.canonicalizer()
     known = {t["name"] for t in team_registry.load()}
+    entries = entry_list.load(event_dir)
+    if not entries:
+        print(f"[{event['id']}] note: no entries.json; car models unknown (tools/import_entries.py)")
     runs = []
     for p in files:
         rec, raw = process(p, src)
@@ -311,6 +315,16 @@ def build_event(event_dir):
             elif rec["team"] not in known:
                 rec["issues"].append(issue("warn", "UNKNOWN_TEAM",
                                            f"'{rec['team']}' is not in teams.json; add it (or as an alias) for a fixed colour"))
+        entry = entries.get(rec.get("car") or "")
+        rec["car_model"], rec["engine"] = (entry or {}).get("model"), (entry or {}).get("engine")
+        if entries and not entry:
+            rec["issues"].append(issue("warn", "NOT_IN_ENTRY_LIST", f"car #{rec.get('car')} not in entries.json; model unknown"))
+        elif entries and not rec["car_model"]:
+            rec["issues"].append(issue("warn", "MODEL_UNKNOWN",
+                                       f"entry list has no body model for #{rec.get('car')}; set it under 'overrides' in entries.json"))
+        if entry and not entry_list.same_team(rec.get("team"), entry.get("team")):
+            rec["issues"].append(issue("info", "ENTRY_TEAM_MISMATCH",
+                                       f"dyno team '{rec.get('team')}' vs entry list '{entry.get('team')}' for #{rec.get('car')}"))
         rec["valid"] = not any(i["level"] == "error" for i in rec["issues"])
         rec["team_best"] = False
         runs.append(rec)
